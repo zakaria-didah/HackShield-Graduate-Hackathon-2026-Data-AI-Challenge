@@ -1,30 +1,24 @@
-# Checklist de rendu
+# HackShield E2 submission
 
-## A remettre
+| Deliverable | Location |
+| --- | --- |
+| Complete source and tests | [Squad branch](https://github.com/zakaria-didah/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/tree/BRANCH_digital-gangsters) |
+| Installation, demo and input formats | [README](README.md) |
+| Technical report with editable registration fields | [PDF](report/vericlaim.pdf) · [LaTeX source](report/vericlaim.tex) |
+| Synthetic test results, timing and errors | [Measured results](results/evaluation.json) · [Evaluation scenarios](evaluation/scenarios.json) |
+| Covered decision with source references | [Replayable JSON bundle](results/example-decision.json) |
+| Evidence contract and automated checks | [JSON Schema](contracts/evidence-store.schema.json) · [Regression tests](tests/test_pipeline.py) |
 
-- [ ] depot lisible avec instructions d'installation ;
-- [ ] prototype executable sur au moins un dossier complet ;
-- [ ] schema ou contrat de l'EvidenceStore ;
-- [ ] au moins une decision avec citations verifiables ;
-- [ ] score de fraude et explication des signaux ;
-- [ ] cas d'erreur ou de revue humaine ;
-- [ ] evaluation avec protocole et chiffres ;
-- [ ] limites, cout, latence et risques ;
-- [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
+## Five-minute demonstration
 
-## Format de demonstration
+1. Run `python -m vericlaim demo`. Start with CLM-SYN-001. Trace the €1,850 estimate and €300 deductible through C-01 and C-05 to the €1,550 payout.
+2. Run `python -m vericlaim replay results/example-decision.json`. Open the bundle and follow an evidence ID to the repair estimate. The replay function receives the serialized EvidenceStore.
+3. Compare CLM-SYN-002 with CLM-SYN-003 in the demo. A missing estimate gives a zero score and an unknown risk band. Two independent comparisons against the quote give 0.80 and trigger specialist review. CLM-SYN-004 demonstrates an exclusion under C-02.
+4. Run `python -m vericlaim process data/sample-claim`. The form and attachments are readable. The registered policy period is unavailable, and the output explains the referral.
+5. Run `python -m unittest discover -s tests -v` and `python -m evaluation`. Compare the four supplied cases with the eight separate stress scenarios. The report discusses the false positive and missed referral.
 
-1. Presenter le dossier entrant.
-2. Montrer les sorties des specialistes.
-3. Montrer l'EvidenceStore et les identifiants de preuves.
-4. Afficher la decision, les citations et le score de fraude.
-5. Executer un cas degrade et expliquer le comportement attendu.
+## Registration copy
 
-## Questions de soutenance
+The public PDF leaves the registered team name, member names and emails blank. Open a downloaded copy in a PDF form viewer to fill these fields and save the completed copy privately. The optional `report/private/` directory is ignored by Git.
 
-- Quelle partie est deterministe et quelle partie est probabiliste ?
-- Comment empechez-vous l'arbitre d'utiliser une piece brute ?
-- Comment detectez-vous une citation inventee ?
-- Quels cas doivent obligatoirement etre transmis a un humain ?
-- Qu'avez-vous mesure, et quelles erreurs restent non mesurees ?
+To rebuild the blank report after editing its LaTeX source, run `pdflatex -output-directory=report report/vericlaim.tex` twice from the repository root. The prototype and its tests run independently of LaTeX.
