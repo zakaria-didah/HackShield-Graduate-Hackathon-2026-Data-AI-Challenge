@@ -80,6 +80,9 @@ def collect(manifest, claim_id=None, *, policies=PACK / 'policies.json', contrac
         except (TypeError, ValueError):
             issue('form', ref + '/declared_at', 'invalid_input', 'Report timestamp is invalid or predates the incident.')
     amount = raw.get('estimated_amount_eur', incident.get('estimated_amount_eur'))
+    if ('estimated_amount_eur' in incident and 'estimated_amount_eur' in raw
+            and incident['estimated_amount_eur'] != raw['estimated_amount_eur']):
+        issue('form', ref, 'invalid_input', 'The two declared repair amounts disagree.')
     if amount is not None and not money(amount):
         amount = None
         issue('form', ref, 'invalid_input', 'Declared amount is invalid.')

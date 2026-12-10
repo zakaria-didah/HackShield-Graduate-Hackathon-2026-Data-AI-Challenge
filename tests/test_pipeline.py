@@ -10,7 +10,7 @@ from pathlib import Path
 from vericlaim.__main__ import main, process
 from vericlaim.evidence import DATA, PACK, ClaimError, read_json, validate_store
 from vericlaim.intake import DEFAULT_CONTRACT
-from vericlaim.rules import decide, verify
+from vericlaim.rules import decide, seal, verify
 
 
 class ClaimPipelineTests(unittest.TestCase):
@@ -172,6 +172,21 @@ class ClaimPipelineTests(unittest.TestCase):
                 with self.assertRaises(ClaimError) as err:
                     verify(b['evidence_store'], d)
                 self.assertEqual(err.exception.code, expected_code)
+
+    def test_low_confidence_or_conflicting_form_blocks_payment(self):
+        store = self.run_case()['evidence_store']
+        store['evidences'][0]['confidence'] = 0.6
+        self.assertEqual(decide(seal(store))['route'], 'human_review')
+        self.claim['incident']['estimated_amount_eur'] = 3800
+        self.assertIsNone(self.run_case()['decision']['eligible_amount_eur'])
+
+    def test_additional_breakdown_terms_block_automatic_exclusion(self):
+        self.claim['incident'].update(type='mechanical_failure', description='Engine failure without a collision.')
+        registry = read_json(PACK / 'policies.json')
+        registry[0]['coverage'].append('extended_warranty')
+        path = self.base / 'registry.json'
+        path.write_text(json.dumps(registry))
+        self.assertEqual(self.run_case(policies=path)['decision']['route'], 'human_review')
 
     def test_cli_rejection_and_atomic_output(self):
         self.run_case()

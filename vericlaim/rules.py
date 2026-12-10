@@ -1,4 +1,5 @@
 """Rules for the supplied synthetic contract. This module receives facts only."""
+import json
 from decimal import Decimal
 
 from .evidence import ClaimError, clause_key, validate_store
@@ -35,6 +36,9 @@ def assess(store):
     def signal(code, weight, text, *ids):
         signals.append(dict(code=code, weight=weight, **reason(text, 'ev-form', *ids)))
 
+    uncertain = [k for k, row in rows.items() if row['confidence'] < 0.8]
+    if uncertain:
+        gaps.append(reason('Extracted evidence falls below the 0.80 confidence floor.', *uncertain))
     if not form['described'] or not form['date']:
         gaps.append(reason('The incident needs a description and a valid date.', 'ev-form'))
     if policy is None or policy['policy_id'] != form['policy_id']:
@@ -47,24 +51,26 @@ def assess(store):
     if form['event'] == 'mechanical_failure':
         refs = apply('C-02')
         if not form['event_conflict'] and policy and form['date']:
-            if any(x in policy['coverage'] for x in ('mechanical_failure', 'breakdown')):
-                gaps.append(reason('Separate breakdown coverage requires a corresponding contract.', 'ev-policy'))
+            if set(policy['coverage']) - {'collision_damage', 'theft', 'glass', 'third_party_liability'}:
+                gaps.append(reason('Additional registered coverage requires review of its own contract.', 'ev-policy'))
             else:
                 decision = 'not_covered'
                 basis.append(reason('The form reports a mechanical failure without a collision. C-02 excludes it from collision cover; the registered policy shows no breakdown cover.',
                                     'ev-form', 'ev-policy', *refs))
     elif form['event'] == 'collision':
         refs = apply('C-01')
-        for field, text, weight, matches in [
-            ('estimate_predates_incident', 'The repair estimate predates the reported collision.', 0.45,
-             [k for k, v in estimates.items() if form['date'] and v['date'] < form['date']]),
-            ('amount_discrepancy', 'Declared and documented costs differ by at least EUR 250 and 25% of the estimate.', 0.35,
-             [k for k, v in estimates.items() if form['amount_eur'] is not None and
-              abs(Decimal(str(form['amount_eur'])) - Decimal(str(v['amount_eur']))) >=
-              max(Decimal(250), Decimal(str(v['amount_eur'])) / 4)]),
-        ]:
-            if matches:
-                signal(field, weight, text, *matches)
+        early = [k for k, v in estimates.items() if form['date'] and v['date'] < form['date']]
+        if early:
+            signal('estimate_predates_incident', 0.45, 'The repair estimate predates the reported collision.', *early)
+        different = []
+        if form['amount_eur'] is not None:
+            declared = Decimal(str(form['amount_eur']))
+            for key, estimate in estimates.items():
+                quoted = Decimal(str(estimate['amount_eur']))
+                if abs(declared - quoted) >= max(Decimal(250), quoted / 4):
+                    different.append(key)
+        if different:
+            signal('amount_discrepancy', 0.35, 'Declared and documented costs differ by at least EUR 250 and 25% of the estimate.', *different)
         known_sides = [k for k in marked if images[k]['zone'] in ('left', 'right')]
         if form['zone'] in ('left', 'right') and known_sides and all(
                 images[k]['zone'] != form['zone'] for k in known_sides):
@@ -170,6 +176,5 @@ def verify(store, candidate):
     except (TypeError, KeyError) as exc:
         raise ClaimError('invalid_output', 'Malformed decision explanation.') from exc
     # Comparing canonical JSON also distinguishes booleans from numeric scores.
-    import json
     if json.dumps(candidate, sort_keys=True) != json.dumps(expected, sort_keys=True):
         raise ClaimError('invalid_output', 'Decision differs from blind evidence replay.')
