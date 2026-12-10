@@ -1,0 +1,302 @@
+{
+  "supplied": {
+    "metrics": {
+      "cases": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "human_review_rate": 0.5,
+      "automatic_precision": 1.0,
+      "review_precision": 1.0,
+      "fraud_review_confusion": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3
+      },
+      "fraud_review_precision": 1.0,
+      "fraud_review_recall": 1.0,
+      "fraud_review_f1": 1.0,
+      "citation_resolution": 1.0,
+      "decisions_without_valid_citations": 0,
+      "field_exact_match": {
+        "correct": 24,
+        "evaluated": 24
+      },
+      "risk_band_matches": 4,
+      "required_clause_matches": 4
+    },
+    "cases": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "expected_decision": "covered",
+        "decision": "covered",
+        "expected_route": "automatic",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 1550.0,
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "citations": 6,
+        "citations_found": 6,
+        "errors": [],
+        "expected_risk": "low",
+        "required_clauses": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "human_review",
+        "route": "human_review",
+        "score": 0,
+        "risk": "unknown",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-03"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [],
+        "expected_risk": "unknown",
+        "required_clauses": [
+          "C-03"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "fraud_review",
+        "route": "fraud_review",
+        "score": 0.8,
+        "risk": "high",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [],
+        "expected_risk": "high",
+        "required_clauses": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "expected_decision": "not_covered",
+        "decision": "not_covered",
+        "expected_route": "automatic",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 0.0,
+        "clauses": [
+          "C-02"
+        ],
+        "citations": 3,
+        "citations_found": 3,
+        "errors": [],
+        "expected_risk": "low",
+        "required_clauses": [
+          "C-02"
+        ]
+      }
+    ]
+  },
+  "stress": {
+    "metrics": {
+      "cases": 8,
+      "decision_accuracy": 0.875,
+      "route_accuracy": 0.75,
+      "human_review_rate": 0.5,
+      "automatic_precision": 0.75,
+      "review_precision": 1.0,
+      "fraud_review_confusion": {
+        "tp": 1,
+        "fp": 1,
+        "fn": 1,
+        "tn": 5
+      },
+      "fraud_review_precision": 0.5,
+      "fraud_review_recall": 0.5,
+      "fraud_review_f1": 0.5,
+      "citation_resolution": 1.0,
+      "decisions_without_valid_citations": 0
+    },
+    "cases": [
+      {
+        "claim_id": "BOUNDARY-END",
+        "expected_decision": "covered",
+        "decision": "covered",
+        "expected_route": "automatic",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 675.25,
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "citations": 6,
+        "citations_found": 6,
+        "errors": [],
+        "expected_payout_eur": 675.25,
+        "reference": "The last day of cover is inclusive."
+      },
+      {
+        "claim_id": "BEFORE-TERM",
+        "expected_decision": "not_covered",
+        "decision": "not_covered",
+        "expected_route": "automatic",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 0.0,
+        "clauses": [
+          "C-01"
+        ],
+        "citations": 3,
+        "citations_found": 3,
+        "errors": [],
+        "expected_payout_eur": 0,
+        "reference": "Collision occurred before inception."
+      },
+      {
+        "claim_id": "BELOW-DEDUCTIBLE",
+        "expected_decision": "covered",
+        "decision": "covered",
+        "expected_route": "automatic",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 0.0,
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "citations": 6,
+        "citations_found": 6,
+        "errors": [],
+        "expected_payout_eur": 0,
+        "reference": "An insured loss below the deductible still has coverage."
+      },
+      {
+        "claim_id": "MISSING-FILE",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "human_review",
+        "route": "human_review",
+        "score": 0,
+        "risk": "unknown",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-03"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [
+          "extraction_failed"
+        ],
+        "expected_payout_eur": null,
+        "reference": "The listed quote file is absent."
+      },
+      {
+        "claim_id": "OPPOSITE-SIDE",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "human_review",
+        "route": "human_review",
+        "score": 0.3,
+        "risk": "moderate",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [],
+        "expected_payout_eur": null,
+        "reference": "Only the opposite side is documented. Clarify before payment."
+      },
+      {
+        "claim_id": "UNEXPLAINED-QUOTE",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "fraud_review",
+        "route": "fraud_review",
+        "score": 0.8,
+        "risk": "high",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [],
+        "expected_payout_eur": null,
+        "reference": "Both the chronology and the claimed amount conflict. Specialist review requested."
+      },
+      {
+        "claim_id": "CLERICAL-MIXUP",
+        "expected_decision": "undetermined",
+        "decision": "undetermined",
+        "expected_route": "human_review",
+        "route": "fraud_review",
+        "score": 0.8,
+        "risk": "high",
+        "payout_eur": null,
+        "clauses": [
+          "C-01",
+          "C-04"
+        ],
+        "citations": 4,
+        "citations_found": 4,
+        "errors": [],
+        "expected_payout_eur": null,
+        "reference": "Scenario author stipulates a handler established that the wrong quote was attached. Request a replacement through ordinary review. The handler note is withheld from intake."
+      },
+      {
+        "claim_id": "ARCHIVED-IMAGE",
+        "expected_decision": "undetermined",
+        "decision": "covered",
+        "expected_route": "fraud_review",
+        "route": "automatic",
+        "score": 0,
+        "risk": "low",
+        "payout_eur": 1300.0,
+        "clauses": [
+          "C-01",
+          "C-05"
+        ],
+        "citations": 6,
+        "citations_found": 6,
+        "errors": [],
+        "expected_payout_eur": null,
+        "reference": "Scenario author stipulates a verified match to a prior unrelated claim. The archive and handler note are withheld from intake."
+      }
+    ]
+  },
+  "timing": {
+    "python": "3.14.4",
+    "platform": "Linux x86_64",
+    "runs_per_supplied_case": 50,
+    "observations": 200,
+    "mean_ms": 1.714,
+    "p95_ms": 2.712
+  },
+  "external_service_cost_eur_per_claim": 0,
+  "fraud_review_threshold": 0.65
+}
