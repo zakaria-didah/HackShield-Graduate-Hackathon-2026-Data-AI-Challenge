@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgpagella,tgheros,tgcursor,booktabs,tabularx,array,xcolor,fancyhdr}
+\usepackage[margin=22mm,top=23mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage[colorlinks=true,urlcolor=teal,pdftitle={VeriClaim - automobile claims triage},pdfauthor={HackShield E2 team}]{hyperref}
+\definecolor{ink}{HTML}{193646}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{rulecolor}{HTML}{BACAC9}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\textcolor{ink}{HackShield Graduate Hackathon E2}}
+\fancyhead[R]{\small\sffamily VeriClaim}
+\fancyfoot[L]{\small\sffamily Automobile claims triage}\fancyfoot[R]{\small\sffamily\thepage\ / 4}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}\renewcommand{\arraystretch}{1.23}
+\newcommand{\heading}[1]{\par\vspace{6pt}{\large\sffamily\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\titleline}[1]{{\LARGE\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\field}[2]{\TextField[name=#1,width=#2,height=13pt,charsize=10pt,borderwidth=0,backgroundcolor={0.94 0.97 0.97}]{}}
+\newcommand{\member}[1]{\field{member#1}{59mm} & \field{email#1}{78mm}\\[3pt]}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\titleline{VeriClaim}
+{\large\sffamily Explainable decisions for automobile insurance claims}\par
+\heading{Registration}
+\begin{Form}
+\par\begin{tabularx}{\linewidth}{@{}lY@{}}
+Registered team name & \field{team}{102mm}\\
+\end{tabularx}\par
+\par\begin{tabularx}{\linewidth}{@{}YY@{}}\toprule
+\textbf{Group member} & \textbf{Registration email}\\\midrule
+\member{1}\member{2}\member{3}\member{4}\member{5}\bottomrule
+\end{tabularx}\par
+\end{Form}
+\heading{What the prototype does}
+A reviewer can submit a synthetic claim and inspect the evidence behind its coverage decision, estimated eligible amount and fraud-review route. A local Python command reads the declaration, dated repair estimate, annotated illustration, policy register and contract. It returns a JSON decision with a source reference for each supporting fact. A second command replays the decision from the saved evidence alone.
+\heading{Results at a glance}
+\par\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+& \textbf{Supplied cases} & \textbf{Stress cases}\\\midrule
+Coverage decisions matching reference & 4 / 4 & 7 / 8\\
+Routes matching reference & 4 / 4 & 6 / 8\\
+Claims sent for any human review & 2 / 4 & 4 / 8\\
+Specialist fraud-review F1 & 1.00 & 0.50\\\bottomrule
+\end{tabularx}\par
+\heading{An approval a reviewer can reproduce}
+For CLM-SYN-001 the form dates the collision to 17 November 2026. The policy register places it within the coverage period. The illustration marks left-side damage and the repairer quotes EUR~1,850 on 18 November. C-01 supports collision coverage. C-05 applies the EUR~300 deductible, giving \textbf{EUR~1,550} eligible. The decision bundle links these statements to six evidence records.
+\smallskip\par
+\href{https://github.com/zakaria-didah/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/tree/BRANCH_digital-gangsters}{Source code and runnable examples on the squad branch}
+\newpage
+\titleline{From claim file to decision}
+\heading{Architecture and changes to the starter}
+The starter supplied a schema, fixtures and labels. The implementation adds the following stages, a command-line demo, regression tests, an evaluator and saved JSON results.
+\par\begin{tabularx}{\linewidth}{@{}p{29mm}Y@{}}\toprule
+\textbf{Stage} & \textbf{Implementation and boundary}\\\midrule
+Intake & Select one JSON record by claim ID. Check type, ISO date, amount and paths. Match the declared policy ID to a unique record in the supplied register.\\
+Extraction & Read the labeled EUR total and date from UTF-8 estimate text. Parse the SVG title, description and text using XML. Recognize positive and clear annotations and their locations.\\
+Contract & Parse clause bodies and retain their Markdown line references. Match normalized text against the version implemented by the adjudication rules. Unexpected wording requires review.\\
+EvidenceStore & Apply the supplied JSON Schema and stricter role and value checks. Preserve source locators, normalized attributes, confidence, extraction issues and unique evidence IDs.\\
+Arbitration & Compare only stored facts. Check the registered policy period, coverage, corroboration, contradictions and deductible. Emit a sourced reason for every decision and signal.\\
+Replay & Recompute the audit and decision. Reject a mismatched score, invented reference or altered conclusion. The raw claim and attachments can be removed before replay.\\\bottomrule
+\end{tabularx}\par
+\heading{Explainable risk scoring}
+For collision claims, add 0.45 when a quote predates the incident, 0.35 when the absolute cost gap reaches both EUR~250 and 25\% of the quote, and 0.30 for opposing declared and marked left/right sides. Count each signal once and cap the sum at 1. At 0.65 or above, request specialist review. An isolated signal goes to ordinary review. Missing evidence contributes zero points and can leave the risk band unknown.
+\heading{Coverage and abstention}
+C-01 governs collision coverage, C-02 excludes mechanical failure without an insured collision from collision cover, C-03 requires evidence, C-04 addresses contradictions, and C-05 applies the deductible. Automatic collision approval requires a dated estimate and corroborating marked illustration. Incomplete inputs, unsupported causes or unresolved policy terms defer payment. Confidence represents the minimum recorded extraction confidence for an automatic decision and is zero for an unresolved coverage decision. Both confidence and risk scores are heuristic.
+\newpage
+\titleline{Experiment and results}
+\heading{Data and protocol}
+The upstream repository supplies four synthetic forms, four policies, five clauses, three labeled SVGs and a text estimate. The visible labels served as development references. A separate eight-case suite was authored after the rules were implemented. It changes dates, amount, impact side, file availability or reviewer context and reuses starter assets. Neither set estimates performance on real claimants. No model was trained. VehiDE was optional and was not downloaded or used.\par
+\href{https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/tree/main/data}{Upstream sources for the synthetic datasets}
+\heading{Supplied cases}
+\par\begin{tabularx}{\linewidth}{@{}llYll@{}}\toprule
+\textbf{Case} & \textbf{Decision} & \textbf{Route} & \textbf{Score} & \textbf{Clauses}\\\midrule
+001 & Covered & Automatic & 0.00 & C-01, C-05\\
+002 & Undetermined & Human review & 0.00 & C-01, C-03\\
+003 & Undetermined & Fraud review & 0.80 & C-01, C-04\\
+004 & Not covered & Automatic & 0.00 & C-02\\\bottomrule
+\end{tabularx}\par
+Case 002 has a clear front view and no estimate, so its risk band is unknown. Case 003 declares EUR~9,800 on 25 November, against a EUR~1,850 quote dated 18 November. Case 004 reports an engine failure without a collision on a liability-only policy. The repair quote does not establish a collision.
+\heading{Metrics and how to read them}
+\par\begin{tabularx}{\linewidth}{@{}Yrr@{}}\toprule
+\textbf{Metric} & \textbf{Supplied} & \textbf{Stress}\\\midrule
+Automatic precision, correct route and decision & 2 / 2 & 3 / 4\\
+Any-review precision, review warranted & 2 / 2 & 4 / 4\\
+Fraud-review TP / FP / FN / TN & 1 / 0 / 0 / 3 & 1 / 1 / 1 / 5\\
+Fraud-review precision / recall & 1.00 / 1.00 & 0.50 / 0.50\\
+References resolving in their EvidenceStore & 17 / 17 & 37 / 37\\\bottomrule
+\end{tabularx}\par
+The positive label is referral for specialist fraud review. The fixtures contain no independently confirmed fraud outcomes. On the four supplied cases, all required clause sets and risk bands matched. We transcribed incident date, declared amount, deductible, image status and side, estimate date and amount when present. All 24 observable fields matched exactly. Citation resolution counts distinct cited IDs per decision. Semantic support has example-level review and regression tests only.
+\newpage
+\titleline{Errors, operating costs and limits}
+\heading{What the stress cases exposed}
+\par\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{39mm}Y@{}}\toprule
+\textbf{Scenario} & \textbf{Observed outcome}\\\midrule
+Boundary and deductible & Covered on the final policy day. Before inception the collision was excluded. A EUR~220 covered repair produced a zero payout under a EUR~300 deductible.\\
+Degraded or conflicting file & Removing a referenced quote sent the claim to ordinary review. A right-side declaration with only a left-side damage mark also went to ordinary review.\\
+Correct fraud referral & A pre-incident quote and material cost gap in the unexplained-quote scenario produced a 0.80 score and specialist referral.\\
+False positive & A handler knew that the wrong quote had been attached. Without that note the same two signals scored 0.80 and escalated a case labeled for ordinary review.\\
+False negative & An illustration had a verified match in a prior-claim archive. Without that archive the internally consistent file scored 0.00 and the system approved EUR~1,300. The reference calls for specialist review.\\\bottomrule
+\end{tabularx}\par
+\heading{Latency and cost}
+The evaluator ran each supplied case 50 times, sequentially, in one warmed Python 3.14.4 process on Linux x86-64. Across 200 calls the mean was \textbf{1.714 ms} and nearest-rank p95 was \textbf{2.712 ms}. Timing includes local file reads, extraction, schema validation, scoring, arbitration and citation checks. It excludes interpreter startup, JSON output serialization and reviewer time. External services cost \textbf{EUR~0 per case}. Hardware, electricity and human review were unpriced.
+\heading{Limits and next experiment}
+The text parser expects the starter estimate layout. The image reader uses synthetic SVG annotations. Scans, arbitrary photographs, tampered source files and new policy wording need additional controls. The standalone demo policy lacks independently verifiable dates and therefore goes to review. Rules run on one claim at a time with no archive access. For a next experiment, add verified document-to-incident links and consented cross-claim history, then evaluate referral errors on a blinded, independently labeled cohort. A separate licensed visual benchmark would be needed to assess photograph interpretation.
+\heading{Reproduce the run}
+From the repository root, run \texttt{python3 -m vericlaim demo}, \texttt{python3 -m unittest discover -s tests -v} and \texttt{python3 -m evaluation}. The regression suite covers the four labels, missing and corrupt files, evidence replay and invalid citations. The committed benchmark lists each case, its prediction and its reference outcome.
+\end{document}
